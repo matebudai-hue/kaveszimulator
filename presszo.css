@@ -188,3 +188,39 @@ dialog::backdrop { background: #221c167c }
   *,*::before,*::after { animation: none !important; transition: none !important; scroll-behavior: auto !important }
   .vapour,.jug-glint { display:none }
 }
+
+/* The guest records a preference on paper. The barista serves the illustrated cup. */
+.bar.guest {
+  display: grid; grid-template-columns: minmax(0,1fr); align-content: center;
+  max-width: 720px; margin: auto; padding: 18px; background: transparent;
+}
+.bar.guest .counter, .bar.guest .mast .menu-photo { display: none }
+.bar.guest .paper { --edge: clamp(18px,4vw,48px); min-height: auto; padding: 8px var(--edge) 22px; background: #fffcf4; box-shadow: 0 5px 25px #593a1b20 }
+.bar.guest .mast { display: block; min-height: 0; margin: 0; padding: 0 }
+.bar.guest[data-view="drink"] .mast h1 { margin: 10px 0 16px; font: 700 clamp(46px,8vw,82px)/.98 Space,DM,sans-serif; letter-spacing: -.075em; color: var(--blue) }
+.bar.guest .paper-head { min-height: 40px }
+.menu-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; padding: 14px 0; border-top: 2px solid var(--blue) }
+.guest #choices h2 { margin: 0 0 5px; font: 700 clamp(16px,2.4vw,22px)/1.15 Space,DM,sans-serif; color: var(--blue) }
+.menu-names { display: grid; justify-items: start }
+.menu-name { background: transparent; border: 0; padding: 3px 0; min-height: 32px; text-align: left; font: 500 clamp(15px,2.5vw,19px)/1.2 DM,sans-serif }
+.menu-name[aria-pressed=true], .menu-name:hover { text-decoration: underline; text-underline-offset: .23em; text-decoration-color: var(--blue) }
+.menu-name[aria-pressed=true] { color: var(--blue); text-decoration-thickness: 2px }
+.menu-columns section:last-child { grid-column: 1/-1 }
+.menu-columns section:last-child .menu-names { display: flex; flex-wrap: wrap; column-gap: clamp(12px,4vw,32px) }
+.menu-foot { border-top: 1px solid var(--blue); padding-top: 11px }
+.menu-foot p { margin: 4px 0; font-size: clamp(12px,1.8vw,15px); line-height: 1.32 }
+.menu-foot b { margin-right: .4em }
+.bar.guest[data-view="order"] :is(button,summary) { scroll-margin-block: 12px }
+@media (max-width: 700px) {
+  .bar.guest { padding: 8px; max-width: 530px }
+  .bar.guest .paper { padding: 0 var(--edge) 14px }
+}
+@media (max-height: 660px) and (max-width:700px) {
+  .bar.guest { padding: 4px }
+  .bar.guest .paper { --edge: 12px }
+  .bar.guest[data-view="drink"] .mast h1 { font-size: 41px; margin: 4px 0 8px }
+  .menu-columns { gap: 6px 12px; padding: 7px 0 }
+  .menu-name { min-height: 25px; font-size: 14px }
+  .menu-foot { padding-top: 6px }
+  .menu-foot p { margin: 2px 0 }
+}

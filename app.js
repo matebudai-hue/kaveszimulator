@@ -48,6 +48,20 @@ function drinkMenu() {
     +'<div class="drinks" role="group" aria-label="Italok">'+items.join('')+'</div>';
 }
 
+function guestMenu() {
+  const groups = categoryNames.map((name, categoryIndex) => {
+    const coffees = Object.entries(drinks)
+      .filter(([, drink]) => drink.category === categoryIndex)
+      .map(([id, drink]) => button(drink.name, 'value', id, session.order.drink === id, 'menu-name', 'drink'));
+    return '<section><h2>'+escapeHtml(name)+'</h2><div class="menu-names">'+coffees.join('')+'</div></section>';
+  });
+  return '<div class="menu-columns">'+groups.join('')+'</div>'+
+    '<section class="menu-foot"><h2>Extrák</h2><p><b>Szirup</b> Karamell · vanília · mogyoró</p>'+
+    '<p><b>Tej</b> Tehéntej, laktózmentes tej, szója-, mandula-, rizs-, zab- vagy kókuszital</p>'+
+    '<p><b>Édesítés</b> Fehér vagy barna cukor, méz, pötyi</p>'+
+    '<p><b>Italtól függően</b> Fahéj, kakaó, tejszínhab, jég, vaníliafagyi</p></section>';
+}
+
 function openGuide(section) {
   if (!byId('guide-body').hasChildNodes()) {
     const groups = categoryNames.map((name,index) => {
@@ -125,6 +139,7 @@ function newOrder(role) {
   finished = false;
   category = 0;
   depth = 0;
+  bar.classList.toggle('guest', role === 0);
   home.hidden = true;
   bar.hidden = false;
   byId('ticket').hidden = true;
@@ -133,6 +148,7 @@ function newOrder(role) {
   pushStep(role === 0 ? 'drink' : 'brief');
   showStep(true);
   // These are reused by the two drop animations; warm the small textures before the sugar question.
+  if (role === 0) return;
   counter.texture('pult');
   counter.texture('cukor');
   counter.texture('barna-cukor');
@@ -150,8 +166,8 @@ function showStep(focus = false, effect = '') {
   byId('role-label').textContent = role.action;
   byId('context').hidden = choosing || briefing;
   byId('context').textContent = order.drink ? drinks[order.drink].name : '';
-  quickExtras.hidden = !choosing;
-  byId('selection').hidden = !choosing || !order.drink;
+  quickExtras.hidden = !choosing || session.role === 0;
+  byId('selection').hidden = !choosing || session.role === 0 || !order.drink;
   byId('selection-drink').textContent = drinks[order.drink]?.name || '';
   byId('back').hidden = false;
   byId('back').textContent = depth===1 ? 'Szerepek' : 'Vissza';
@@ -162,7 +178,7 @@ function showStep(focus = false, effect = '') {
       : 'Hallgasd meg a beszélgetést. Ugyanazt az itallapot használhatod, amit a barista.';
     const action = session.role===1 ? 'A beszélgetés végén állítsd össze, mit adnál a vendégnek.' : 'Utána önállóan állítsd össze, milyen kávét adnál a hallottak alapján.';
     choices.innerHTML = '<p class="brief-copy">'+instructions+'</p><button class="guide-trigger" type="button" data-guide>Megnyitom az itallapot</button><a class="pdf-link" href="itallap/nyomtathato.pdf" target="_blank" rel="noopener">Nyomtatható itallap (A4)</a><p class="brief-after">'+action+'</p>';
-  } else if (choosing) choices.innerHTML = drinkMenu();
+  } else if (choosing) choices.innerHTML = session.role === 0 ? guestMenu() : drinkMenu();
   else if (step==='sweet') choices.innerHTML = sugarMenu();
   else {
     const keys = stepFields[step].filter(key=>allowed[key]);
@@ -172,7 +188,7 @@ function showStep(focus = false, effect = '') {
   next.textContent = briefing ? 'Kávé összeállítása' : choosing ? 'Tovább az extrákhoz' : step==='serve' ? ['Így kérem','Ezt adom','Ezt adnám'][session.role] : 'Tovább';
   next.disabled = !briefing && !readyFor(step,order);
   // A sip lid belongs on the serving screen; ingredients are added to an open cup.
-  if (choosing || briefing) counter.stop();
+  if (session.role === 0 || choosing || briefing) counter.stop();
   else counter.update(step==='serve' ? order : {...order, where:undefined, lid:undefined}, effect);
   if (focus) {
     window.scrollTo(0,0);
@@ -184,10 +200,9 @@ function showReceipt(focus) {
   finished = true;
   bar.dataset.view = 'receipt';
   const order = session.order;
-  const role = roles[session.role];
   byId('back').hidden = true;
   byId('context').hidden = true;
-  question.textContent = ['Így kérem','Ezt adom','Ezt adnám'][session.role];
+  question.textContent = ['A választásod rögzítve','Ezt adom','Ezt adnám'][session.role];
   const name = drinks[order.drink].name;
   choices.innerHTML = '<p class="served">'+escapeHtml(name)+' · '+escapeHtml(sweetLine(order))+'</p>'+detailBlock(order);
   byId('ticket-drink').textContent = '1 × '+name;
@@ -195,9 +210,11 @@ function showReceipt(focus) {
   const syrup = byId('ticket-syrup');
   syrup.hidden = !order.syrup || order.syrup === 'Szirup nélkül';
   syrup.textContent = syrup.hidden ? '' : order.syrup+'szirup';
-  byId('ticket').hidden = false;
-  counter.update(order);
-  counter.serve();
+  byId('ticket').hidden = session.role === 0;
+  if (session.role !== 0) {
+    counter.update(order);
+    counter.serve();
+  }
   next.textContent = 'Vissza a szerepekhez';
   next.disabled = false;
   window.scrollTo(0,0);
