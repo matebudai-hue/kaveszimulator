@@ -168,7 +168,6 @@ function newOrder(role) {
   pushStep(role === 0 ? 'drink' : 'brief');
   showStep(true);
   // These are reused by the two drop animations; warm the small textures before the sugar question.
-  if (role === 0) return;
   counter.texture('pult');
   counter.texture('cukor');
   counter.texture('barna-cukor');
@@ -181,6 +180,7 @@ function showStep(focus = false, effect = '') {
   const choosing = step === 'drink';
   const briefing = step === 'brief';
   bar.dataset.view = briefing ? 'brief' : choosing ? 'drink' : 'order';
+  bar.dataset.preview = String(session.role === 0 && Boolean(order.drink));
   const title = briefing ? (session.role === 1 ? 'A pultnál' : 'A beszélgetés') : choosing ? 'Itallap' : titles[step];
   question.textContent = title;
   byId('role-label').textContent = role.action;
@@ -209,7 +209,8 @@ function showStep(focus = false, effect = '') {
   if (session.role === 0) next.textContent = 'Rendelés rögzítése';
   next.disabled = !briefing && !readyFor(step,order);
   // A sip lid belongs on the serving screen; ingredients are added to an open cup.
-  if (session.role === 0 || choosing || briefing) counter.stop();
+  if (session.role === 0 && order.drink) counter.update(order, effect);
+  else if (choosing || briefing) counter.stop();
   else counter.update(step==='serve' ? order : {...order, where:undefined, lid:undefined}, effect);
   if (focus) {
     window.scrollTo(0,0);

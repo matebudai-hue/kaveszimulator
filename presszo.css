@@ -230,3 +230,28 @@ dialog::backdrop { background: #221c167c }
 .guest-options .opts { gap: 5px 8px }
 .guest-options .opt { border: 0; border-radius: 2px; padding: 6px 10px; min-height: 44px; background: transparent }
 .guest-options .opt[aria-pressed=true] { color: var(--blue); background: var(--tint); text-decoration: underline; text-underline-offset: .23em; text-decoration-thickness: 2px }
+
+.bar.guest[data-view="drink"][data-preview="true"] {
+  max-width: 1160px;
+  grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+  align-content: start;
+}
+.bar.guest[data-view="drink"][data-preview="true"] .counter {
+  display: block;
+  position: sticky;
+  top: 12px;
+  align-self: start;
+  aspect-ratio: 1;
+  height: auto;
+  min-height: 0;
+}
+.bar.guest .counter .camera { width: auto; height: 100%; top: 50%; transform: translate(-50%, -50%) }
+@media (max-width: 700px) {
+  .bar.guest[data-view="drink"][data-preview="true"] { display: block; max-width: 530px }
+  .bar.guest[data-view="drink"][data-preview="true"] .counter {
+    top: 0;
+    height: clamp(95px, 21svh, 170px);
+    aspect-ratio: auto;
+    z-index: 2;
+  }
+}
