@@ -7,7 +7,7 @@
   <meta name="description" content="Kávézószimulátor – kérdezéstechnikai tréninggyakorlat.">
   <link rel="icon" href="data:,">
   <link rel="preload" as="image" href="assets/kavehazi-pult.webp" fetchpriority="high">
-  <link rel="stylesheet" href="presszo.css?v=alapkave">
+  <link rel="stylesheet" href="presszo.css?v=kozoslap">
   <title>Kávézószimulátor · Budai Máté</title>
 </head>
 <body>
@@ -32,15 +32,12 @@
           <canvas id="motion" width="800" height="800" aria-hidden="true"></canvas>
           <div id="coffee-steam" class="vapour" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
-        <div id="ticket" class="ticket" hidden aria-hidden="true">
-          <b>Rendelési blokk</b><span id="ticket-drink"></span><span id="ticket-sugar"></span><span id="ticket-syrup" hidden></span>
-        </div>
+
       </div>
       <div class="paper">
         <div class="paper-head"><span class="brand">Kávézószimulátor</span><div class="head-links"><span id="role-label"></span><button id="back" class="back" type="button">Vissza</button></div></div>
-        <div class="mast"><div><p id="context" class="context"></p><h1 id="question" tabindex="-1"></h1><button id="quick-extras" type="button" class="text-link" hidden>Extrák az itallapon</button></div><img class="menu-photo" src="assets/kinalat-fa.webp" width="600" height="400" alt="Cortado bordázott pohárban, cappuccino kék csészében és espresso-tonik a tölgyfa pulton." loading="lazy"></div>
+        <div class="mast"><div><h1 id="question" tabindex="-1"></h1></div><img class="menu-photo" src="assets/kinalat-fa.webp" width="600" height="400" alt="Cortado bordázott pohárban, cappuccino kék csészében és espresso-tonik a tölgyfa pulton." loading="lazy"></div>
         <div id="choices"></div>
-        <div id="selection" class="selection" hidden><span>Választásod</span><strong id="selection-drink"></strong></div>
         <p id="save-error" class="error" role="alert" hidden></p>
         <button type="button" class="primary" id="next">Tovább</button>
       </div>
@@ -54,6 +51,6 @@
     <p class="visually-hidden" id="announcement" role="status" aria-live="polite"></p>
     <noscript><p class="no-script">A rendelőlaphoz engedélyezd a JavaScriptet. <a href="itallap/mobil.pdf?v=kavebab3">Az itallap megnyitása</a></p></noscript>
   </main>
-  <script type="module" src="app.js?v=kavebab3"></script>
+  <script type="module" src="app.js?v=kozoslap"></script>
 </body>
 </html>
