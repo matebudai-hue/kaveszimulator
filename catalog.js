@@ -42,7 +42,7 @@ export const menuExtras = [
   ],
   [
     "A tetejére",
-    "Tejes kávéra fahéj vagy kakaó. Lattéhoz és latte macchiatóhoz tejszínhabot is kérhetsz."
+    "Minden kávéra kérhetsz fahéjat vagy kakaót. Lattéhoz és latte macchiatóhoz tejszínhabot is kérhetsz."
   ],
   [
     "Jég és fagylalt",
@@ -72,9 +72,9 @@ export function fields(order) {
     values.milk = drink.milk === 'optional' ? ['Tej nélkül', ...milkTypes] : milkTypes;
     if (milkTypes.includes(order.milk)) {
       values.temp = ['Forró', 'Langyos', 'Hideg'];
-      values.dust = ['Szórás nélkül', 'Fahéj', 'Kakaó'];
     }
   }
+  values.dust = ['Szórás nélkül', 'Fahéj', 'Kakaó'];
   values.sweet = ['Édesítés nélkül', ...sugarTypes, 'Méz', 'Pötyi'];
   if (sugarTypes.includes(order.sweet)) values.qty = ['1 adag', '2 adag'];
   if (drink.ice) values.ice = ['Jég nélkül', 'Jéggel'];

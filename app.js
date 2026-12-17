@@ -1,4 +1,4 @@
-import { roles, categoryNames, drinks, menuExtras, fieldNames, sugarTypes, fields, cleanOrder, stepFields, stepsFor, readyFor, sweetLine } from './catalog.js?v=tolgy1';
+import { roles, categoryNames, drinks, menuExtras, fieldNames, sugarTypes, fields, cleanOrder, stepFields, stepsFor, readyFor, sweetLine } from './catalog.js?v=szoras';
 import { Counter } from './counter.js?v=tolgy1';
 
 const byId = id => document.getElementById(id);
