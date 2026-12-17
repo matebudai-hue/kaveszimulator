@@ -39,59 +39,15 @@ function clipLiquid(ctx, key) {
   }
 }
 
-export class Counter {
-  constructor() {
-    this.photo = document.getElementById('drink-photo');
-    this.surface = document.getElementById('ingredients');
-    this.layer = this.surface.getContext('2d', {willReadFrequently:true});
-    this.canvas = document.getElementById('motion');
-    this.fx = this.canvas.getContext('2d');
-    this.camera = this.photo.parentElement;
-    this.steam = document.getElementById('coffee-steam');
-    for (const ctx of [this.layer, this.fx]) {
-      if (ctx) ctx.setTransform(ctx.canvas.width / side, 0, 0, ctx.canvas.height / side, 0, 0);
-    }
-    this.images = new Map();
-    this.order = {};
-    this.key = '';
-    this.frame = 0;
-    this.wood = document.getElementById('guest-wood');
-    new ResizeObserver(() => this.paintWood()).observe(this.wood);
-    this.photo.addEventListener('load', () => {
-      this.paintWood();
-      this.paint();
-    });
-    reduced.addEventListener('change', () => this.stop());
-    document.addEventListener('visibilitychange', () => { if (document.hidden) this.stop(); });
+export class DrinkSurface {
+  constructor(canvas,order={}) {
+    this.surface=canvas;
+    this.layer=canvas.getContext('2d',{willReadFrequently:true});
+    this.layer?.setTransform(canvas.width/side,0,0,canvas.height/side,0,0);
+    this.images=new Map();
+    this.order=order;
+    this.key=order.drink?photoFor(order):'';
   }
-
-  // Preserve the cup at the centre. Progressively widen the outer wood grain
-  // to fit the phone, with the original scale at both joins.
-  paintWood() {
-    const w = this.wood.clientWidth, h = this.wood.clientHeight;
-    if (!w || !h || !this.photo.complete || !this.photo.naturalWidth) return;
-    const density = Math.min(window.devicePixelRatio || 1, 2);
-    const width = Math.round(w * density), height = Math.round(h * density);
-    this.wood.width = width;
-    this.wood.height = height;
-    const ctx = this.wood.getContext('2d');
-    if (!ctx) return;
-    const size = this.photo.naturalWidth;
-    const edge = height * .16, extra = Math.max(0, (width - height) / 2);
-    const margin = (width - height) / 2;
-    const sourceX = x => {
-      const offset = x - width / 2;
-      const distance = Math.abs(offset) - (height / 2 - edge);
-      if (distance <= 0) return (x - margin) * size / height;
-      const mapped = 2 * distance / (1 + Math.sqrt(1 + 4 * extra * distance / (edge * edge)));
-      return (.5 + Math.sign(offset) * (.5 - edge / height + mapped / height)) * size;
-    };
-    for (let x = 0; x < width; x++) {
-      const start = sourceX(x);
-      ctx.drawImage(this.photo, start, 0, sourceX(x + 1) - start, size, x, 0, 1, height);
-    }
-  }
-
   texture(key) {
     if (!this.images.has(key)) {
       const img = new Image();
@@ -101,34 +57,6 @@ export class Counter {
     }
     const image = this.images.get(key);
     return image.complete && image.naturalWidth ? image : null;
-  }
-
-  update(order, effect) {
-    this.order = order;
-    const next = photoFor(order);
-    const changed = next !== this.key;
-    if (changed) {
-      this.stop();
-      this.key = next;
-      const source = asset(next);
-      this.photo.src = source;
-    }
-    const [x, y] = liquid[next];
-    const closed = order.lid === 'Tetővel';
-    this.camera.style.setProperty('--align', y / 10 + '%');
-    this.camera.style.setProperty('--steam-x', x / 10 + '%');
-    this.camera.style.setProperty('--steam-y', y / 10 + '%');
-    this.steam.hidden = order.temp === 'Hideg' || order.drink === 'espresso-tonik' || !order.drink;
-    this.steam.classList.toggle('low', order.temp === 'Langyos');
-    this.steam.classList.toggle('vent', closed);
-    this.photo.alt = order.drink ? drinks[order.drink].name + (order.where === 'Elvitelre' ? ' elviteles pohárban' : ' a fa pulton') : 'Espresso a tölgyfa pulton';
-    this.paint();
-    if (changed && closed && !reduced.matches) {
-      this.camera.classList.remove('lid-set');
-      void this.camera.offsetWidth;
-      this.camera.classList.add('lid-set');
-    }
-    if (effect) this.play(effect);
   }
 
   paint() {
@@ -195,6 +123,85 @@ export class Counter {
       ctx.fillStyle = type === 'Fahéj' ? 'rgba(123,57,20,.75)' : 'rgba(60,27,15,.8)';
       ctx.fillRect(x+dx, y+dy, grain, grain*.65);
     }
+  }
+
+}
+
+export class Counter extends DrinkSurface {
+  constructor() {
+    super(document.getElementById('ingredients'));
+    this.photo = document.getElementById('drink-photo');
+    this.canvas = document.getElementById('motion');
+    this.fx = this.canvas.getContext('2d');
+    this.camera = this.photo.parentElement;
+    this.steam = document.getElementById('coffee-steam');
+    for (const ctx of [this.fx]) {
+      if (ctx) ctx.setTransform(ctx.canvas.width / side, 0, 0, ctx.canvas.height / side, 0, 0);
+    }
+    this.frame = 0;
+    this.wood = document.getElementById('guest-wood');
+    new ResizeObserver(() => this.paintWood()).observe(this.wood);
+    this.photo.addEventListener('load', () => {
+      this.paintWood();
+      this.paint();
+    });
+    reduced.addEventListener('change', () => this.stop());
+    document.addEventListener('visibilitychange', () => { if (document.hidden) this.stop(); });
+  }
+
+  // Preserve the cup at the centre. Progressively widen the outer wood grain
+  // to fit the phone, with the original scale at both joins.
+  paintWood() {
+    const w = this.wood.clientWidth, h = this.wood.clientHeight;
+    if (!w || !h || !this.photo.complete || !this.photo.naturalWidth) return;
+    const density = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.round(w * density), height = Math.round(h * density);
+    this.wood.width = width;
+    this.wood.height = height;
+    const ctx = this.wood.getContext('2d');
+    if (!ctx) return;
+    const size = this.photo.naturalWidth;
+    const edge = height * .16, extra = Math.max(0, (width - height) / 2);
+    const margin = (width - height) / 2;
+    const sourceX = x => {
+      const offset = x - width / 2;
+      const distance = Math.abs(offset) - (height / 2 - edge);
+      if (distance <= 0) return (x - margin) * size / height;
+      const mapped = 2 * distance / (1 + Math.sqrt(1 + 4 * extra * distance / (edge * edge)));
+      return (.5 + Math.sign(offset) * (.5 - edge / height + mapped / height)) * size;
+    };
+    for (let x = 0; x < width; x++) {
+      const start = sourceX(x);
+      ctx.drawImage(this.photo, start, 0, sourceX(x + 1) - start, size, x, 0, 1, height);
+    }
+  }
+
+  update(order, effect) {
+    this.order = order;
+    const next = photoFor(order);
+    const changed = next !== this.key;
+    if (changed) {
+      this.stop();
+      this.key = next;
+      const source = asset(next);
+      this.photo.src = source;
+    }
+    const [x, y] = liquid[next];
+    const closed = order.lid === 'Tetővel';
+    this.camera.style.setProperty('--align', y / 10 + '%');
+    this.camera.style.setProperty('--steam-x', x / 10 + '%');
+    this.camera.style.setProperty('--steam-y', y / 10 + '%');
+    this.steam.hidden = order.temp === 'Hideg' || order.drink === 'espresso-tonik' || !order.drink;
+    this.steam.classList.toggle('low', order.temp === 'Langyos');
+    this.steam.classList.toggle('vent', closed);
+    this.photo.alt = order.drink ? drinks[order.drink].name + (order.where === 'Elvitelre' ? ' elviteles pohárban' : ' a fa pulton') : 'Espresso a tölgyfa pulton';
+    this.paint();
+    if (changed && closed && !reduced.matches) {
+      this.camera.classList.remove('lid-set');
+      void this.camera.offsetWidth;
+      this.camera.classList.add('lid-set');
+    }
+    if (effect) this.play(effect);
   }
 
   stop() {

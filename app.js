@@ -1,5 +1,6 @@
+import {api, code, validCode, read, save} from './room/client.js';
 import { roles, categoryNames, drinks, menuExtras, fieldNames, sugarTypes, fields, sweetLine } from './catalog.js?v=kavebab3';
-import { Counter } from './counter.js?v=faerezet2';
+import { Counter } from './counter.js?v=terem1';
 
 const byId = id => document.getElementById(id);
 const home = byId('home');
@@ -10,13 +11,11 @@ const question = byId('question');
 const error = byId('save-error');
 const guide = byId('guide');
 const counter = new Counter();
-const visit = crypto.randomUUID();
 const orderTitles = ['Így kérem a kávém', 'Ezt készítem a vendégnek', 'Ezt adnám a vendégnek'];
 const receiptTitles = ['Ezt kértem', 'Ezt adtam', 'Ezt adtam volna'];
 
 let session = null;
 let step = 'drink';
-let depth = 0;
 let finished = false;
 
 function escapeHtml(value) {
@@ -100,43 +99,6 @@ function detailBlock(order) {
   return '<section class="detail" aria-label="A rendelés részletei"><dl>'+items.join('')+'</dl></section>';
 }
 
-function showHome(focus = true) {
-  if (guide.open) guide.close();
-  session = null;
-  finished = false;
-  depth = 0;
-  step = 'drink';
-  counter.stop();
-  bar.hidden = true;
-  home.hidden = false;
-  byId('announcement').textContent = '';
-  error.hidden = true;
-  window.scrollTo(0,0);
-  if (focus) byId('home-title').focus({preventScroll:true});
-}
-
-function pushStep(id) {
-  step = id;
-  depth++;
-  history.pushState({ visit, id:session.id, step, depth }, '');
-}
-
-function newOrder(role) {
-  session = { id:crypto.randomUUID(), role, order:{} };
-  finished = false;
-  depth = 0;
-  home.hidden = true;
-  bar.hidden = false;
-  byId('announcement').textContent = '';
-  error.hidden = true;
-  pushStep(role === 0 ? 'drink' : 'brief');
-  showStep(true);
-  // These are reused by the two drop animations; warm the small textures before the sugar question.
-  counter.texture('pult');
-  counter.texture('cukor');
-  counter.texture('barna-cukor');
-}
-
 function showStep(focus = false, effect = '') {
   const order = session.order;
   const role = roles[session.role];
@@ -146,8 +108,8 @@ function showStep(focus = false, effect = '') {
   bar.dataset.preview = String(Boolean(order.drink));
   question.textContent = briefing ? (session.role === 1 ? 'A pultnál' : 'A beszélgetés') : 'Itallap';
   byId('role-label').textContent = role.action;
-  byId('back').hidden = false;
-  byId('back').textContent = depth===1 ? 'Szerepek' : 'Vissza';
+  byId('back').hidden = session.role===0 || briefing;
+  byId('back').textContent = 'Vissza';
   error.hidden = true;
   if (briefing) {
     const instructions = session.role===1
@@ -178,35 +140,86 @@ function showReceipt(focus) {
   choices.innerHTML = '<h2 class="served">'+escapeHtml(name)+'</h2>'+detailBlock(order);
   counter.update(order);
   counter.serve();
-  next.textContent = 'Vissza a szerepekhez';
-  next.disabled = false;
+  next.textContent = 'Beküldve · '+identity.table+'. asztal';
+  next.disabled = true;
   window.scrollTo(0,0);
   if (focus) question.focus({preventScroll:true});
 }
 
-function saveOrder() {
-  const available = fields(session.order);
-  if (!Object.entries(available).every(([key,values])=>values.includes(session.order[key]))) return;
-  const submission = {
-    role:roles[session.role].id,
-    order:{...session.order},
-    createdAt:new Date().toISOString()
-  };
-  try {
-    localStorage.setItem('kavezoszimulator.order.'+session.id, JSON.stringify(submission));
-  } catch {
-    error.textContent = 'A böngésző nem tudta menteni a rendelést. A választásaid itt vannak, próbáld újra.';
-    error.hidden = false;
-    return;
-  }
-  history.replaceState({ visit, id:session.id, step:'receipt', depth }, '');
-  showReceipt(true);
+const slot='player.'+code;
+let identity, revision=0, syncTimer, busy=false;
+const draftSlot=()=>slot+'.draft.'+identity.id;
+function persistDraft(){
+  const data={revision:++revision,order:{...session.order},step};
+  save(draftSlot(),data);clearTimeout(syncTimer);
+  syncTimer=setTimeout(()=>sendDraft(data),400);
 }
-
-home.addEventListener('click', event => {
-  const btn = event.target.closest('button[data-role]');
-  if (btn) newOrder(Number(btn.dataset.role));
-});
+async function sendDraft(data){
+  if(!session || finished || !data.order.drink)return;
+  try {const saved=await api(code,'draft',identity.key,data);
+    if (saved.role!==session.role || saved.table!==identity.table) {applyPlayer(saved);showStep(false)}}
+  catch(e){if(!finished && revision===data.revision){byId('announcement').textContent=e.message;syncTimer=setTimeout(()=>sendDraft(data),4000)}}
+}
+async function saveOrder(){
+  if(busy)return;
+  busy=true; next.disabled=true;clearTimeout(syncTimer);
+  try{
+    const result=await api(code,'submit',identity.key,{order:session.order,revision:++revision});
+    applyPlayer(result);showReceipt(true);
+  }catch(e){error.textContent=e.message;error.hidden=false;next.disabled=false}
+  finally{busy=false}
+}
+function applyPlayer(p){
+  identity.id=p.id;identity.role=p.role;identity.table=p.table;identity.joined=true;save(slot,identity);
+  session={id:p.id,role:p.role,order:p.order||{}};revision=Math.max(revision,p.revision||0);
+}
+function resume(p){
+  applyPlayer(p);home.hidden=true;bar.hidden=false;
+  const draft=read(draftSlot());
+  step=p.role===0?'drink':'brief';
+  if(draft?.order?.drink || p.order?.drink || draft?.step==='drink')step='drink';
+  if(!p.submitted && draft?.revision>=(p.revision||0)){revision=draft.revision;session.order=draft.order;if(draft.order?.drink)sendDraft(draft)}
+  finished=false;bar.classList.add('guest');bar.dataset.preview=String(!!session.order.drink);
+  if(p.submitted){byId('role-label').textContent=roles[p.role].action;showReceipt(true)}else showStep(true);
+}
+let occupied=[];
+function displaySeats(){
+  const table=+byId('table-number').value;
+  document.querySelectorAll('button[data-role]').forEach(btn=>{
+    const taken=occupied.some(x=>x.table===table && x.role===+btn.dataset.role);
+    btn.disabled=taken;btn.querySelector('span').textContent=roles[+btn.dataset.role].action+(taken?' · foglalt':'');
+  });
+}
+async function seats(){
+  occupied=(await api(code,'seats')).seats;
+  const select=byId('table-number'),old=+select.value||1;
+  const count=Math.min(40,Math.max(6,old,...occupied.map(s=>s.table+1)));
+  select.replaceChildren(...Array.from({length:count},(_,i)=>new Option((i+1)+'. asztal',i+1)));select.value=old;displaySeats();
+}
+async function enter(role,recovery){
+  if(busy)return;
+  if(!recovery&&!byId('seat-form').reportValidity())return;
+  busy=true;
+  try{
+    identity=read(slot)||{id:crypto.randomUUID(),key:crypto.randomUUID()};save(slot,identity);
+    const p=await api(code,recovery?'recover':'join',identity.key,recovery?{recovery}:{id:identity.id,role,table:+byId('table-number').value,name:byId('person-name').value.trim()});resume(p);
+  }catch(e){byId('entry-error').textContent=e.message;await seats().catch(()=>{})}finally{busy=false}
+}
+byId('table-number').onchange=displaySeats;
+byId('seat-form').onsubmit=e=>e.preventDefault();
+byId('recover').onsubmit=e=>{e.preventDefault();enter(null,byId('recover-code').value.trim())};
+home.addEventListener('click',e=>{const btn=e.target.closest('button[data-role]');if(btn)enter(+btn.dataset.role)});
+async function start(){
+  if(!validCode(code)){location.replace('./');return}
+  identity=read(slot);
+  try{
+    if(identity?.key){
+      try{resume(await api(code,'state',identity.key));return}catch(e){if(e.status!==403)throw e;if(identity.joined){identity={id:crypto.randomUUID(),key:crypto.randomUUID()};save(slot,identity)}}
+    }
+    await seats();byId('entry-info').textContent='Szobakód · '+code;
+  }catch(e){byId('entry-error').textContent=e.message+' Az újrapróbáláshoz frissítsd az oldalt.'}
+  home.hidden=false;
+}
 const art = byId('poster-art');
 function fallbackPoster() { art.parentElement.classList.add('fallback'); }
 art.addEventListener('error', fallbackPoster);
@@ -214,7 +227,7 @@ if (art.complete && !art.naturalWidth) fallbackPoster();
 
 choices.addEventListener('click', event => {
   const btn = event.target.closest('button');
-  if (!btn || finished || !session) return;
+  if (!btn || busy || finished || !session) return;
   const data = btn.dataset;
   if (data.guide !== undefined) { openGuide('all'); return; }
   const order = session.order;
@@ -233,6 +246,7 @@ choices.addEventListener('click', event => {
     else effect='reset';
   } else return;
   session.order = completeOrder(order);
+  persistDraft();
   if (effect==='reset') { counter.stop(); effect=''; }
   showStep(false, effect);
   // Keep keyboard and screen-reader focus on the same option after dependent controls change.
@@ -242,29 +256,12 @@ choices.addEventListener('click', event => {
   if (effect==='sugar') byId('announcement').textContent = sweetLine(session.order);
 });
 
-byId('back').addEventListener('click', () => history.back());
-next.addEventListener('click', () => {
-  if (!session || next.disabled) return;
-  if (finished) {
-    next.disabled = true;
-    history.go(-depth);
-    return;
-  }
-  if (step === 'brief') { pushStep('drink'); showStep(true); return; }
+byId('back').onclick=()=>{step='brief';showStep(true)};
+next.onclick=()=>{
+  if (!session || finished || next.disabled || busy) return;
+  if(step==='brief'){step='drink';persistDraft();showStep(true);return}
   saveOrder();
-});
-
-window.addEventListener('popstate', event => {
-  const state = event.state;
-  if (!session || state?.visit!==visit || state.id!==session.id || finished) {
-    showHome();
-    history.replaceState({visit,depth:0}, '');
-    return;
-  }
-  step = state.step === 'brief' && session.role !== 0 ? 'brief' : 'drink';
-  depth = state.depth;
-  showStep(true);
-});
-
-history.replaceState({visit,depth:0}, '');
-showHome(false);
+};
+window.addEventListener('online',()=>{if(session&&!finished && session.order.drink)sendDraft(read(draftSlot())||{order:session.order,revision})});
+start();
+setInterval(()=>{if(!document.hidden && !home.hidden && validCode(code) && !busy) seats().catch(()=>{})},5000);
