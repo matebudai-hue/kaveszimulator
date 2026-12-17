@@ -74,12 +74,7 @@ function guestMenu() {
     return '<section><h2>'+escapeHtml(name)+'</h2><div class="menu-names">'+coffees.join('')+'</div></section>';
   });
   const list = '<div class="menu-columns">'+groups.join('')+'</div>';
-  if (session.order.drink) return list + guestOptions(session.order);
-  return list +
-    '<section class="menu-foot"><h2>Extrák</h2><p><b>Szirup</b> Karamell · vanília · mogyoró</p>'+
-    '<p><b>Tej</b> Tehéntej, laktózmentes tej, szója-, mandula-, rizs-, zab- vagy kókuszital</p>'+
-    '<p><b>Édesítés</b> Fehér vagy barna cukor, méz, pötyi</p>'+
-    '<p><b>Italtól függően</b> Fahéj, kakaó, tejszínhab, jég, vaníliafagyi</p></section>';
+  return session.order.drink ? list + guestOptions(session.order) : list;
 }
 
 function openGuide(section) {

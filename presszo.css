@@ -199,7 +199,7 @@ dialog::backdrop { background: #221c167c }
 .bar.guest .mast { display: block; min-height: 0; margin: 0; padding: 0 }
 .bar.guest[data-view="drink"] .mast h1 { margin: 10px 0 16px; font: 700 clamp(46px,8vw,82px)/.98 Space,DM,sans-serif; letter-spacing: -.075em; color: var(--blue) }
 .bar.guest .paper-head { min-height: 40px }
-.menu-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 18px; padding: 14px 0; border-top: 2px solid var(--blue) }
+.menu-columns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 16px; padding: 10px 0; border-top: 2px solid var(--blue) }
 .guest #choices h2 { margin: 0 0 5px; font: 700 clamp(16px,2.4vw,22px)/1.15 Space,DM,sans-serif; color: var(--blue) }
 .menu-names { display: grid; justify-items: start }
 .menu-name { background: transparent; border: 0; padding: 3px 0; min-height: 32px; text-align: left; font: 500 clamp(15px,2.5vw,19px)/1.2 DM,sans-serif }
@@ -224,11 +224,11 @@ dialog::backdrop { background: #221c167c }
   .menu-foot { padding-top: 6px }
   .menu-foot p { margin: 2px 0 }
 }
-.guest-options { margin: 16px 0 2px }
-.guest-options fieldset { padding: 5px 0 12px }
+.guest-options { margin: 9px 0 0 }
+.guest-options fieldset { padding: 2px 0 6px }
 .guest-options legend { color: var(--blue); font-size: .92rem }
-.guest-options .opts { gap: 5px 8px }
-.guest-options .opt { border: 0; border-radius: 2px; padding: 6px 10px; min-height: 44px; background: transparent }
+.guest-options .opts { gap: 1px 5px }
+.guest-options .opt { border: 0; border-radius: 2px; padding: 4px 8px; min-height: 44px; background: transparent }
 .guest-options .opt[aria-pressed=true] { color: var(--blue); background: var(--tint); text-decoration: underline; text-underline-offset: .23em; text-decoration-thickness: 2px }
 
 .bar.guest[data-view="drink"][data-preview="true"] {
@@ -268,4 +268,15 @@ dialog::backdrop { background: #221c167c }
     height: 100%;
   }
   .bar.guest .camera > img { clip-path: inset(0 15%) }
+}
+
+
+.bar.guest[data-view="drink"][data-preview="false"] #next { display: none }
+.bar.guest .menu-name { width: 100% }
+.bar.guest .menu-columns section:last-child .menu-name { width: auto }
+@media (min-width: 701px) {
+  .bar.guest[data-preview="false"] .menu-columns { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .bar.guest[data-preview="false"] .menu-columns section:last-child { grid-column: auto }
+  .bar.guest[data-preview="false"] .menu-columns section:last-child .menu-names { display: grid }
+  .bar.guest[data-preview="false"] .menu-columns section:last-child .menu-name { width: 100% }
 }
