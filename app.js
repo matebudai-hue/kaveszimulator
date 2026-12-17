@@ -1,4 +1,4 @@
-import { roles, categoryNames, drinks, menuExtras, fieldNames, sugarTypes, fields, cleanOrder, stepFields, stepsFor, readyFor, sweetLine } from './catalog.js?v=szoras';
+import { roles, categoryNames, drinks, menuExtras, fieldNames, sugarTypes, fields, cleanOrder, stepFields, stepsFor, readyFor, sweetLine } from './catalog.js?v=kavebab3';
 import { Counter } from './counter.js?v=faerezet2';
 
 const byId = id => document.getElementById(id);
@@ -192,7 +192,7 @@ function showStep(focus = false, effect = '') {
       ? 'Beszélgess a vendéggel. Ha jól jön, ott a kezed ügyében a nyomtatott itallap.'
       : 'Hallgasd meg a beszélgetést. Ugyanazt az itallapot használhatod, amit a barista.';
     const action = session.role===1 ? 'A beszélgetés végén állítsd össze, mit adnál a vendégnek.' : 'Utána önállóan állítsd össze, milyen kávét adnál a hallottak alapján.';
-    choices.innerHTML = '<p class="brief-copy">'+instructions+'</p><button class="guide-trigger" type="button" data-guide>Megnyitom az itallapot</button><a class="pdf-link" href="itallap/nyomtathato.pdf" target="_blank" rel="noopener">Nyomtatható itallap (A4)</a><p class="brief-after">'+action+'</p>';
+    choices.innerHTML = '<p class="brief-copy">'+instructions+'</p><button class="guide-trigger" type="button" data-guide>Megnyitom az itallapot</button><a class="pdf-link" href="itallap/nyomtathato.pdf?v=kavebab3" target="_blank" rel="noopener">Nyomtatható itallap (A4)</a><p class="brief-after">'+action+'</p>';
   } else if (choosing) choices.innerHTML = session.role === 0 ? guestMenu() : drinkMenu();
   else if (step==='sweet') choices.innerHTML = sugarMenu();
   else {

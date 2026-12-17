@@ -26,7 +26,7 @@ export const drinks = {
 export const menuExtras = [
   [
     "Kávébab",
-    "Kolumbiai vagy afrikai kávébab. Koffeinmentes változat is kérhető."
+    "Kolumbiai, etiópiai vagy mindegy. Koffeinmentes változat is kérhető."
   ],
   [
     "Tej",
@@ -67,7 +67,7 @@ export function fields(order) {
   const drink = drinks[order.drink];
   if (!drink) return values;
   values.caf = ['Normál', 'Koffeinmentes'];
-  if (order.caf === 'Normál') values.bean = ['Kolumbiai', 'Afrikai'];
+  if (order.caf === 'Normál') values.bean = ['Kolumbiai', 'Etiópiai', 'Mindegy'];
   if (drink.milk) {
     values.milk = drink.milk === 'optional' ? ['Tej nélkül', ...milkTypes] : milkTypes;
     if (milkTypes.includes(order.milk)) {
