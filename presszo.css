@@ -250,7 +250,6 @@ dialog::backdrop { background: #221c167c }
   .bar.guest[data-view="drink"][data-preview="true"] { display: block; max-width: 530px }
   .bar.guest[data-view="drink"][data-preview="true"] .counter {
     top: 0;
-    container-type: inline-size;
     background-image: none;
     height: clamp(95px, 24svh, 195px);
     aspect-ratio: auto;
@@ -258,21 +257,15 @@ dialog::backdrop { background: #221c167c }
   }
 }
 
-/* Extend the outer wood from the selected photo. The cup and its overlays
-   retain the same square coordinate system as the original photograph. */
+
+#guest-wood { display: none }
 @media (max-width: 700px) {
-  .bar.guest .camera::before, .bar.guest .camera::after {
-    content: "";
+  .bar.guest[data-view="drink"][data-preview="true"] #guest-wood {
     position: absolute;
-    top: 0;
+    inset: 0;
+    display: block;
+    width: 100%;
     height: 100%;
-    width: calc(50cqw - 38% + 1px);
-    background-image: var(--drink-photo);
-    background-size: 833.333333% 100%;
-    background-repeat: no-repeat;
-    pointer-events: none;
   }
-  .bar.guest .camera::before { right: 88%; background-position: left center }
-  .bar.guest .camera::after { left: 88%; background-position: right center }
-  .bar.guest .camera > img { clip-path: inset(0 11.9%) }
+  .bar.guest .camera > img { clip-path: inset(0 15%) }
 }

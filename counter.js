@@ -55,9 +55,41 @@ export class Counter {
     this.order = {};
     this.key = '';
     this.frame = 0;
-    this.photo.addEventListener('load', () => this.paint());
+    this.wood = document.getElementById('guest-wood');
+    new ResizeObserver(() => this.paintWood()).observe(this.wood);
+    this.photo.addEventListener('load', () => {
+      this.paintWood();
+      this.paint();
+    });
     reduced.addEventListener('change', () => this.stop());
     document.addEventListener('visibilitychange', () => { if (document.hidden) this.stop(); });
+  }
+
+  // Preserve the cup at the centre. Progressively widen the outer wood grain
+  // to fit the phone, with the original scale at both joins.
+  paintWood() {
+    const w = this.wood.clientWidth, h = this.wood.clientHeight;
+    if (!w || !h || !this.photo.complete || !this.photo.naturalWidth) return;
+    const density = Math.min(window.devicePixelRatio || 1, 2);
+    const width = Math.round(w * density), height = Math.round(h * density);
+    this.wood.width = width;
+    this.wood.height = height;
+    const ctx = this.wood.getContext('2d');
+    if (!ctx) return;
+    const size = this.photo.naturalWidth;
+    const edge = height * .16, extra = Math.max(0, (width - height) / 2);
+    const margin = (width - height) / 2;
+    const sourceX = x => {
+      const offset = x - width / 2;
+      const distance = Math.abs(offset) - (height / 2 - edge);
+      if (distance <= 0) return (x - margin) * size / height;
+      const mapped = 2 * distance / (1 + Math.sqrt(1 + 4 * extra * distance / (edge * edge)));
+      return (.5 + Math.sign(offset) * (.5 - edge / height + mapped / height)) * size;
+    };
+    for (let x = 0; x < width; x++) {
+      const start = sourceX(x);
+      ctx.drawImage(this.photo, start, 0, sourceX(x + 1) - start, size, x, 0, 1, height);
+    }
   }
 
   texture(key) {
@@ -80,7 +112,6 @@ export class Counter {
       this.key = next;
       const source = asset(next);
       this.photo.src = source;
-      this.camera.style.setProperty('--drink-photo', 'url("' + source + '")');
     }
     const [x, y] = liquid[next];
     const closed = order.lid === 'Tetővel';
