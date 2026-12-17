@@ -7,3 +7,23 @@
 .cutout{position:relative;width:min(100%,134px);aspect-ratio:1;mask-image:url(masks.png);mask-size:600% 300%;mask-position:var(--x) var(--y);transform:scale(1.13);transform-origin:50% 80%}.screen .cutout{width:min(95%,24vh,240px)}.hero .cutout img,.cutout canvas{position:absolute;inset:0;width:100%;height:100%;max-width:none;filter:none;animation:none}.red{color:var(--red)!important}.actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.start{max-width:680px;margin:9vh auto;padding:32px}.start h1{margin-bottom:20px}.start p{margin:0 0 20px}.qr{display:block;width:min(72vw,340px);margin:14px auto}.qr svg{display:block;width:100%;height:auto}.qrstage{min-height:75vh;display:grid;place-content:center;text-align:center}.qrstage .qr{width:min(46vh,75vw)}.qrstage h1{font-size:clamp(34px,6vh,64px)}.roomcode{font:700 26px Space;letter-spacing:.1em;color:var(--blue)}.notice:not(:empty){position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:var(--ink);color:white;padding:12px 20px;border-radius:4px;z-index:5}.foot{padding:10px 20px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}.foot button,.linkbtn{border:0;background:transparent;text-decoration:underline;color:var(--blue);font:inherit}.empty{padding:25px;line-height:1.55}.rc small{line-height:1.35}.topright a{color:white}.rowhead .small{font-size:13px}dialog::backdrop{background:#1c233680}dialog input,dialog select{padding:8px;font:inherit;max-width:100%}dialog label{display:grid;gap:4px;margin:9px 0}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}.screen .hero{background-size:cover}.screen .rolecards strong{overflow-wrap:anywhere}.detailrow{margin:10px 0}.topright{flex-wrap:wrap}.screen header{height:auto;min-height:58px}.screen #screen-body .full{font-size:inherit}.rc span,.rolecards small{overflow-wrap:anywhere}
 @media(max-width:600px){header{height:auto;min-height:66px;padding:8px 12px;gap:7px;flex-wrap:wrap}.topright{gap:7px}.topright button,.topright a{font-size:13px}.topright>span{display:inline}.ph{gap:8px}.panel{min-width:0}.screen header{flex-wrap:nowrap}.start{margin:4vh 10px}.scores{line-height:1.6}}
 .idle-scene{height:clamp(170px,23vw,300px);background:url(budapest.webp) center/cover}
+
+.projection-frame { position: fixed; inset: 0; overflow: hidden; background: var(--paper) }
+.projection-frame .screen {
+  min-height: 0;
+  transform-origin: top center;
+  transform: scale(var(--slide-scale, 1));
+}
+.screen header { min-height: clamp(32px, 5vh, 52px) }
+.screen .hero.big { height: clamp(75px, 22vh, 235px); padding-bottom: clamp(3px, .7vh, 8px) }
+.screen .vessel > img { height: clamp(52px, 14vh, 155px) }
+.screen .cutout { width: min(94%, 18vh, 195px) }
+.screen .rolecards { padding-block: clamp(3px, .65vh, 8px) }
+.screen .rolecards strong { line-height: 1.1 }
+.screen .compare { padding-bottom: 5px }
+.screen .compare h3 { margin: clamp(3px, .6vh, 8px) 0 2px }
+.screen .compare p { line-height: 1.2 }
+.screen .diff { padding-block: clamp(1px, .4vh, 5px); line-height: 1.15 }
+.screen .diff small { margin-bottom: 1px }
+.screen .scores { padding-top: 5px; flex-wrap: wrap; row-gap: 2px }
+.screen .scores span { overflow-wrap: anywhere; min-width: 0 }

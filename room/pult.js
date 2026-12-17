@@ -35,11 +35,25 @@ function roster(t,seats){
  const done=ready(seats),sent=seats.filter(p=>p.submitted).length;
  return '<button class="roster '+(selected===t?'sel':'')+'" aria-pressed="'+(selected===t)+'" data-table="'+t+'"><div class="rowhead"><strong>'+tableName(t)+'</strong><span class="'+(done?'ready':'waiting')+'">'+(done?'✓ Kész':sent+' beküldve')+'</span></div><div class="rc" style="--n:'+columns+'">'+cells+'</div></button>';
 }
+// Measure the rendered slide again when the viewport, fonts or order details change.
+const slideObserver = projector ? new ResizeObserver(fitSlide) : null;
+function fitSlide(){
+  const slide=app.querySelector('.screen');
+  if(!slide)return;
+  const scale=Math.min(1,app.clientHeight/Math.max(1,slide.offsetHeight),app.clientWidth/Math.max(1,slide.scrollWidth));
+  slide.style.setProperty('--slide-scale',String(scale));
+}
 function draw(){
  if(projector){
    const proj=state.projection;
    app.innerHTML='<div class="screen">'+header(proj?'<b>'+tableName(proj.table)+'</b>':'','Kivetítő')+(proj?scene(proj.players,'big')+compare(proj.players):'<section class="qrstage"><h1>Foglalj helyet!</h1>'+qrBox(code)+'<p>Olvasd be a QR-kódot, majd válassz asztalt és szerepet.</p></section>')+'</div>';
-   if(proj)paint(proj.players);return;
+   app.classList.add('projection-frame');
+   if(proj)paint(proj.players);
+   slideObserver.disconnect();
+   slideObserver.observe(app);
+   slideObserver.observe(app.firstElementChild);
+   fitSlide();
+   return;
  }
  const tables=memberList(),done=[...tables.values()].filter(ready).length;
  if(!tables.has(selected))selected=tables.keys().next().value??null;
