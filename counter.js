@@ -78,7 +78,9 @@ export class Counter {
     if (changed) {
       this.stop();
       this.key = next;
-      this.photo.src = asset(next);
+      const source = asset(next);
+      this.photo.src = source;
+      this.camera.style.setProperty('--drink-photo', 'url("' + source + '")');
     }
     const [x, y] = liquid[next];
     const closed = order.lid === 'Tetővel';
