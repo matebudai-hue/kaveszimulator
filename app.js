@@ -60,11 +60,9 @@ function guestOrder(selection) {
 }
 
 function guestOptions(order) {
-  const controls = Object.entries(fields(order)).filter(([key]) => key !== 'drink').map(([key, values]) => {
-    const options = values.map(value => '<option value="'+escapeHtml(value)+'"'+
-      (value === order[key] ? ' selected' : '')+'>'+escapeHtml(value)+'</option>');
-    return '<label>'+escapeHtml(fieldNames[key])+'<select data-field="'+key+'">'+options.join('')+'</select></label>';
-  });
+  const controls = Object.entries(fields(order))
+    .filter(([key]) => key !== 'drink')
+    .map(([key, values]) => ingredientGroup(key, values));
   return '<section class="menu-foot"><h2>Így kérem a kávém</h2><div class="guest-options">'+controls.join('')+'</div></section>';
 }
 
@@ -312,16 +310,6 @@ choices.addEventListener('click', event => {
     Object.keys(data).every(name=>other.dataset[name]===data[name]));
   key?.focus({preventScroll:true});
   if (effect==='sugar') byId('announcement').textContent = sweetLine(session.order);
-});
-
-choices.addEventListener('change', event => {
-  const select = event.target.closest('select[data-field]');
-  if (!select || session?.role !== 0 || finished) return;
-  const key = select.dataset.field;
-  if (!fields(session.order)[key]?.includes(select.value)) return;
-  session.order = guestOrder({...session.order, [key]:select.value});
-  showStep();
-  choices.querySelector('select[data-field="'+key+'"]')?.focus({preventScroll:true});
 });
 
 byId('back').addEventListener('click', () => history.back());
