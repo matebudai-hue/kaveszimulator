@@ -1,27 +1,58 @@
 // These keys and values are also used in the participant's locally saved order.
 export const roles = [
-  { id: 'Kérő', action: 'Kávét kérek', question: 'Milyen kávé esne most jól?' },
-  { id: 'Adó', action: 'Kávét adok', question: 'Milyen kávét adnál neki?' },
-  { id: 'Megfigyelő', action: 'Megfigyelek', question: 'Mit adnál a hallottak alapján?' }
+  { id: 'Kérő', action: 'Vendég', question: 'Milyen kávé esne most jól?' },
+  { id: 'Adó', action: 'Barista', question: 'Milyen kávét adnál neki?' },
+  { id: 'Megfigyelő', action: 'Megfigyelő', question: 'Mit adnál a hallottak alapján?' }
 ];
 
-export const categoryNames = ['Klasszikus', 'Tejes', 'Különleges'];
+export const categoryNames = ['Klasszikusok', 'Tejes kávék', 'Különlegességek'];
 export const drinks = {
-  ristretto: { name: 'Ristretto', category: 0, milk: 'optional' },
-  espresso: { name: 'Espresso', category: 0, milk: 'optional' },
-  doppio: { name: 'Doppio', category: 0, milk: 'optional' },
-  lungo: { name: 'Lungo', category: 0, milk: 'optional' },
-  americano: { name: 'Americano', category: 0, milk: 'optional' },
-  'espresso-macchiato': { name: 'Espresso macchiato', category: 1, milk: 'required' },
-  cortado: { name: 'Cortado', category: 1, milk: 'required' },
-  cappuccino: { name: 'Cappuccino', category: 1, milk: 'required', syrup: true },
-  latte: { name: 'Latte', category: 1, milk: 'required', syrup: true, scoop: true, cream: true },
-  'latte-macchiato': { name: 'Latte macchiato', category: 1, milk: 'required', syrup: true, cream: true },
-  'flat-white': { name: 'Flat white', category: 1, milk: 'required' },
-  'espresso-tonik': { name: 'Espresso-tonik', category: 2, ice: true },
-  'melange-becsi': { name: 'Bécsi melange', category: 2, milk: 'required' },
-  'ir-kave': { name: 'Ír kávé', category: 2 }
+  ristretto: { name: 'Ristretto', description: 'Nagyon rövid, koncentrált presszó.', category: 0, milk: 'optional' },
+  espresso: { name: 'Espresso', description: 'Rövid fekete, a tetején cremával.', category: 0, milk: 'optional' },
+  doppio: { name: 'Doppio', description: 'Dupla adag eszpresszó.', category: 0, milk: 'optional' },
+  lungo: { name: 'Lungo', description: 'Hosszabban csapolt eszpresszó.', category: 0, milk: 'optional' },
+  americano: { name: 'Americano', description: 'Eszpresszó forró vízzel felöntve.', category: 0, milk: 'optional' },
+  'espresso-macchiato': { name: 'Espresso macchiato', description: 'Presszó egy kanálnyi tejhabbal.', category: 1, milk: 'required' },
+  cortado: { name: 'Cortado', description: 'Presszó és nagyjából ugyanannyi tej.', category: 1, milk: 'required' },
+  cappuccino: { name: 'Cappuccino', description: 'Presszó tejjel és sűrű tejhabbal.', category: 1, milk: 'required' },
+  latte: { name: 'Latte', description: 'Lágy, tejes kávé vékony habbal.', category: 1, milk: 'required', scoop: true, cream: true },
+  'latte-macchiato': { name: 'Latte macchiato', description: 'Réteges ital tejjel, presszóval és tejhabbal.', category: 1, milk: 'required', cream: true },
+  'flat-white': { name: 'Flat white', description: 'Határozott kávéíz, vékony, selymes tejhab.', category: 1, milk: 'required' },
+  'espresso-tonik': { name: 'Espresso-tonik', description: 'Eszpresszó hideg tonikkal.', category: 2, ice: true },
+  'melange-becsi': { name: 'Bécsi melange', description: 'Lágy, habos bécsi tejeskávé.', category: 2, milk: 'required' },
+  'ir-kave': { name: 'Ír kávé', description: 'Whiskys kávé tejszínnel a tetején.', category: 2 }
 };
+
+export const menuExtras = [
+  [
+    "Kávébab",
+    "Kolumbiai vagy afrikai kávébab. Koffeinmentes változat is kérhető."
+  ],
+  [
+    "Tej",
+    "Tehéntej, laktózmentes tej, illetve szója-, mandula-, rizs-, zab- vagy kókuszital. Hidegen, langyosan vagy forrón. A klasszikusokat feketén is kérheted."
+  ],
+  [
+    "Édesítés",
+    "Fehér vagy barna cukorból 1 vagy 2 kocka. Méz, pötyi vagy édesítés nélkül is kérhető."
+  ],
+  [
+    "Szirupok",
+    "Karamell, vanília vagy mogyoró."
+  ],
+  [
+    "A tetejére",
+    "Tejes kávéra fahéj vagy kakaó. Lattéhoz és latte macchiatóhoz tejszínhabot is kérhetsz."
+  ],
+  [
+    "Jég és fagylalt",
+    "Az espresso-tonikhoz jég, a lattéhoz egy gombóc vaníliafagyi kérhető."
+  ],
+  [
+    "Tálalás",
+    "Helyben vagy elvitelre. Az elviteles poharat tetővel vagy tető nélkül kérheted."
+  ]
+];
 
 const milkTypes = ['Normál tej', 'Laktózmentes tej', 'Szójaital', 'Mandulaital', 'Rizsital', 'Zabital', 'Kókuszital'];
 export const fieldNames = {
@@ -47,7 +78,7 @@ export function fields(order) {
   values.sweet = ['Édesítés nélkül', ...sugarTypes, 'Méz', 'Pötyi'];
   if (sugarTypes.includes(order.sweet)) values.qty = ['1 adag', '2 adag'];
   if (drink.ice) values.ice = ['Jég nélkül', 'Jéggel'];
-  if (drink.syrup) values.syrup = ['Szirup nélkül', 'Vanília', 'Karamell'];
+  values.syrup = ['Szirup nélkül', 'Karamell', 'Vanília', 'Mogyoró'];
   if (drink.scoop) values.scoop = ['Fagylalt nélkül', 'Egy gombóc vanília'];
   if (drink.cream) values.cream = ['Tejszínhab nélkül', 'Tejszínhabbal'];
   values.where = ['Helyben', 'Elvitelre'];

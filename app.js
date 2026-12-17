@@ -1,5 +1,5 @@
-import { roles, categoryNames, drinks, fieldNames, sugarTypes, fields, cleanOrder, stepFields, stepsFor, readyFor, sweetLine } from './catalog.js';
-import { Counter } from './counter.js?v=bc051e6e1a';
+import { roles, categoryNames, drinks, menuExtras, fieldNames, sugarTypes, fields, cleanOrder, stepFields, stepsFor, readyFor, sweetLine } from './catalog.js?v=tolgy1';
+import { Counter } from './counter.js?v=tolgy1';
 
 const byId = id => document.getElementById(id);
 const home = byId('home');
@@ -8,6 +8,8 @@ const choices = byId('choices');
 const next = byId('next');
 const question = byId('question');
 const error = byId('save-error');
+const guide = byId('guide');
+const quickExtras = byId('quick-extras');
 const counter = new Counter();
 const visit = crypto.randomUUID();
 const titles = {
@@ -41,10 +43,36 @@ function ingredientGroup(key, options, legend = fieldNames[key]) {
 function drinkMenu() {
   const tabs = categoryNames.map((name,i) => button(name,'category',i,i===category,'category'));
   const items = Object.entries(drinks).filter(([,d]) => d.category===category)
-    .map(([id,drink]) => button(drink.name,'value',id,session.order.drink===id,'drink','drink'));
+    .map(([id,drink]) => '<button class="drink" type="button" data-key="drink" data-value="'+id+'" aria-label="'+escapeHtml(drink.name)+'" aria-pressed="'+(session.order.drink===id)+'"><span><strong>'+escapeHtml(drink.name)+'</strong><small>'+escapeHtml(drink.description)+'</small></span><i aria-hidden="true"></i></button>');
   return '<div class="categories" role="group" aria-label="Italcsoport">'+tabs.join('')+'</div>'
     +'<div class="drinks" role="group" aria-label="Italok">'+items.join('')+'</div>';
 }
+
+function openGuide(section) {
+  if (!byId('guide-body').hasChildNodes()) {
+    const groups = categoryNames.map((name,index) => {
+      const entries = Object.values(drinks).filter(d => d.category === index)
+        .map(d => '<dt>'+escapeHtml(d.name)+'</dt><dd>'+escapeHtml(d.description)+'</dd>');
+      return '<h3>'+escapeHtml(name)+'</h3><dl>'+entries.join('')+'</dl>';
+    });
+    const extras = menuExtras.map(([name,desc]) => '<dt>'+escapeHtml(name)+'</dt><dd>'+escapeHtml(desc)+'</dd>');
+    byId('guide-body').innerHTML = '<div id="guide-drinks">'+groups.join('')+'</div><div id="guide-extras"><h3>Extrák</h3><dl>'+extras.join('')+'</dl></div>';
+  }
+  guide.showModal();
+  guide.scrollTop = section === 'extras' ? byId('guide-extras').offsetTop - guide.querySelector('.guide-head').offsetHeight - 8 : 0;
+}
+
+quickExtras.addEventListener('click', () => openGuide('extras'));
+guide.querySelector('.guide-jumps').addEventListener('click', e => {
+  const link = e.target.closest('a[href^="#"]');
+  if (!link) return;
+  e.preventDefault();
+  guide.querySelector(link.hash)?.scrollIntoView({block:'start'});
+});
+guide.addEventListener('click', event => { if (event.target === guide) {
+  const r = guide.getBoundingClientRect();
+  if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) guide.close();
+} });
 
 function sugarMenu() {
   const order = session.order;
@@ -65,6 +93,7 @@ function detailBlock(order) {
 }
 
 function showHome(focus = true) {
+  if (guide.open) guide.close();
   session = null;
   finished = false;
   depth = 0;
@@ -81,6 +110,12 @@ function showHome(focus = true) {
 
 function pushStep(id) {
   step = id;
+  if (id === 'extras') {
+    const available = fields(session.order);
+    for (const key of stepFields.extras) {
+      if (available[key] && session.order[key] === undefined) session.order[key] = available[key][0];
+    }
+  }
   depth++;
   history.pushState({ visit, id:session.id, step, depth }, '');
 }
@@ -95,7 +130,7 @@ function newOrder(role) {
   byId('ticket').hidden = true;
   byId('announcement').textContent = '';
   error.hidden = true;
-  pushStep('drink');
+  pushStep(role === 0 ? 'drink' : 'brief');
   showStep(true);
   // These are reused by the two drop animations; warm the small textures before the sugar question.
   counter.texture('pult');
@@ -107,23 +142,38 @@ function showStep(focus = false, effect = '') {
   const order = session.order;
   const role = roles[session.role];
   const allowed = fields(order);
-  const title = step==='drink' ? role.question : titles[step];
+  const choosing = step === 'drink';
+  const briefing = step === 'brief';
+  bar.dataset.view = briefing ? 'brief' : choosing ? 'drink' : 'order';
+  const title = briefing ? (session.role === 1 ? 'A pultnál' : 'A beszélgetés') : choosing ? 'Itallap' : titles[step];
   question.textContent = title;
-  byId('context').textContent = role.action + (order.drink && step!=='drink' ? ' · '+drinks[order.drink].name : '');
+  byId('role-label').textContent = role.action;
+  byId('context').hidden = choosing || briefing;
+  byId('context').textContent = order.drink ? drinks[order.drink].name : '';
+  quickExtras.hidden = !choosing;
+  byId('selection').hidden = !choosing || !order.drink;
+  byId('selection-drink').textContent = drinks[order.drink]?.name || '';
   byId('back').hidden = false;
-  byId('back').textContent = step==='drink' ? 'Szerepek' : 'Vissza';
+  byId('back').textContent = depth===1 ? 'Szerepek' : 'Vissza';
   error.hidden = true;
-  if (step==='drink') choices.innerHTML = drinkMenu();
+  if (briefing) {
+    const instructions = session.role===1
+      ? 'Beszélgess a vendéggel. Ha jól jön, ott a kezed ügyében a nyomtatott itallap.'
+      : 'Hallgasd meg a beszélgetést. Ugyanazt az itallapot használhatod, amit a barista.';
+    const action = session.role===1 ? 'A beszélgetés végén állítsd össze, mit adnál a vendégnek.' : 'Utána önállóan állítsd össze, milyen kávét adnál a hallottak alapján.';
+    choices.innerHTML = '<p class="brief-copy">'+instructions+'</p><button class="guide-trigger" type="button" data-guide>Megnyitom az itallapot</button><a class="pdf-link" href="itallap/nyomtathato.pdf" target="_blank" rel="noopener">Nyomtatható itallap (A4)</a><p class="brief-after">'+action+'</p>';
+  } else if (choosing) choices.innerHTML = drinkMenu();
   else if (step==='sweet') choices.innerHTML = sugarMenu();
   else {
     const keys = stepFields[step].filter(key=>allowed[key]);
     choices.innerHTML = keys.map(key=>ingredientGroup(key,allowed[key])).join('');
     if (step==='extras' && keys.length>1) choices.insertAdjacentHTML('beforeend','<button class="without" type="button" data-plain>Mindegyik nélkül</button>');
   }
-  next.textContent = step==='serve' ? ['Így kérem','Ezt adom','Ezt adnám'][session.role] : 'Tovább';
-  next.disabled = !readyFor(step,order) || (step==='drink' && drinks[order.drink]?.category!==category);
+  next.textContent = briefing ? 'Kávé összeállítása' : choosing ? 'Tovább az extrákhoz' : step==='serve' ? ['Így kérem','Ezt adom','Ezt adnám'][session.role] : 'Tovább';
+  next.disabled = !briefing && !readyFor(step,order);
   // A sip lid belongs on the serving screen; ingredients are added to an open cup.
-  counter.update(step==='serve' ? order : {...order, where:undefined, lid:undefined}, effect);
+  if (choosing || briefing) counter.stop();
+  else counter.update(step==='serve' ? order : {...order, where:undefined, lid:undefined}, effect);
   if (focus) {
     window.scrollTo(0,0);
     question.focus({preventScroll:true});
@@ -132,15 +182,19 @@ function showStep(focus = false, effect = '') {
 
 function showReceipt(focus) {
   finished = true;
+  bar.dataset.view = 'receipt';
   const order = session.order;
   const role = roles[session.role];
   byId('back').hidden = true;
-  byId('context').textContent = role.action;
-  question.textContent = ['Parancsolj!','Elkészült!','Rendelés leadva.'][session.role];
+  byId('context').hidden = true;
+  question.textContent = ['Így kérem','Ezt adom','Ezt adnám'][session.role];
   const name = drinks[order.drink].name;
   choices.innerHTML = '<p class="served">'+escapeHtml(name)+' · '+escapeHtml(sweetLine(order))+'</p>'+detailBlock(order);
   byId('ticket-drink').textContent = '1 × '+name;
   byId('ticket-sugar').textContent = sweetLine(order);
+  const syrup = byId('ticket-syrup');
+  syrup.hidden = !order.syrup || order.syrup === 'Szirup nélkül';
+  syrup.textContent = syrup.hidden ? '' : order.syrup+'szirup';
   byId('ticket').hidden = false;
   counter.update(order);
   counter.serve();
@@ -182,6 +236,7 @@ choices.addEventListener('click', event => {
   const btn = event.target.closest('button');
   if (!btn || finished || !session) return;
   const data = btn.dataset;
+  if (data.guide !== undefined) { openGuide('all'); return; }
   const order = session.order;
   const allowed = fields(order);
   let effect = '';
@@ -227,6 +282,7 @@ next.addEventListener('click', () => {
     history.go(-depth);
     return;
   }
+  if (step === 'brief') { pushStep('drink'); showStep(true); return; }
   if (!readyFor(step,session.order)) return;
   const steps = stepsFor(session.order);
   const index = steps.indexOf(step);
@@ -243,7 +299,8 @@ window.addEventListener('popstate', event => {
   }
   const steps = stepsFor(session.order);
   const requested = steps.indexOf(state.step);
-  if (requested<0 || steps.slice(0,requested).some(id=>!readyFor(id,session.order))) {
+  if (state.step === 'brief' && session.role !== 0) step = 'brief';
+  else if (requested<0 || steps.slice(0,requested).some(id=>!readyFor(id,session.order))) {
     // A forward-history entry may be stale after changing the drink on an earlier screen.
     step = steps.find(id=>!readyFor(id,session.order)) || 'serve';
     history.replaceState({...state,step},'');

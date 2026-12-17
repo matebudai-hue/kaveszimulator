@@ -1,25 +1,29 @@
-import { drinks, photoFor } from './catalog.js';
+import { drinks, photoFor } from './catalog.js?v=tolgy1';
 
 // Center and radii of the liquid plane, in thousandths of the corresponding photo.
 const liquid = {
-  espresso: [493, 458, 190, 199], ristretto: [496, 484, 97, 94],
-  doppio: [498, 455, 159, 162], lungo: [501, 446, 192, 197],
-  americano: [493, 417, 231, 228], 'espresso-macchiato': [506, 409, 159, 144],
-  cortado: [487, 350, 217, 168], cappuccino: [499, 376, 283, 257],
-  latte: [501, 201, 188, 100], 'latte-macchiato': [498, 197, 194, 99],
-  'flat-white': [490, 312, 259, 203], 'espresso-tonik': [501, 168, 179, 78],
-  'melange-becsi': [500, 286, 255, 202], 'ir-kave': [491, 146, 174, 76],
-  papirpohar: [494, 416, 253, 218], 'papir-teto': [493, 446, 42, 11],
-  'hideg-pohar': [499, 359, 250, 203], 'hideg-teto': [502, 268, 170, 114]
+  ristretto: [476, 461, 143, 89], espresso: [442, 438, 211, 138],
+  doppio: [454, 399, 250, 163], lungo: [433, 361, 246, 165],
+  americano: [453, 345, 233, 142], 'espresso-macchiato': [453, 433, 175, 116],
+  cortado: [490, 318, 221, 130], cappuccino: [430, 329, 269, 171],
+  latte: [510, 331, 222, 122], 'latte-macchiato': [501, 177, 198, 89],
+  'flat-white': [461, 359, 245, 139], 'espresso-tonik': [502, 248, 194, 101],
+  'melange-becsi': [467, 350, 258, 153], 'ir-kave': [499, 173, 194, 92],
+  papirpohar: [495, 277, 227, 130], 'papir-teto': [502, 273, 42, 9],
+  'hideg-pohar': [498, 266, 228, 123], 'hideg-teto': [500, 217, 196, 74]
 };
 
-// In oblique photographs the near lip hides part of the liquid plane.
+// The front lip hides part of the liquid in these cups, viewed from above.
 const innerLip = {
-  papirpohar: [494, 376, 255, 228],
-  'hideg-pohar': [499, 296, 271, 208]
+  ristretto: [476, 385, 171, 130], espresso: [442, 374, 234, 166],
+  doppio: [453, 351, 274, 184], lungo: [436, 318, 280, 184],
+  americano: [453, 307, 251, 164], 'espresso-macchiato': [451, 387, 191, 140],
+  cortado: [490, 267, 248, 144], latte: [510, 307, 234, 124],
+  'espresso-tonik': [502, 179, 205, 107],
+  papirpohar: [497, 249, 230, 136], 'hideg-pohar': [498, 203, 235, 113]
 };
 const side = 1000;
-const asset = key => 'assets/' + key + '.webp';
+const asset = key => 'assets/' + key + '.webp?v=tolgy1';
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 const surfacePath = (ctx, x, y, rx, ry) => {
   ctx.beginPath();
@@ -84,7 +88,7 @@ export class Counter {
     this.steam.hidden = order.temp === 'Hideg' || order.drink === 'espresso-tonik' || !order.drink;
     this.steam.classList.toggle('low', order.temp === 'Langyos');
     this.steam.classList.toggle('vent', closed);
-    this.photo.alt = order.drink ? drinks[order.drink].name + (order.where === 'Elvitelre' ? ' elviteles pohárban' : ' a presszópulton') : 'Espresso a zöld márványpulton';
+    this.photo.alt = order.drink ? drinks[order.drink].name + (order.where === 'Elvitelre' ? ' elviteles pohárban' : ' a fa pulton') : 'Espresso a tölgyfa pulton';
     this.paint();
     if (changed && closed && !reduced.matches) {
       this.camera.classList.remove('lid-set');
@@ -199,8 +203,8 @@ export class Counter {
 
   serve() {
     this.stop();
-    const stone = this.texture('pult');
-    if (!this.fx || reduced.matches || !stone || !this.photo.complete || !this.photo.naturalWidth) return;
+    const wood = this.texture('pult');
+    if (!this.fx || reduced.matches || !wood || !this.photo.complete || !this.photo.naturalWidth) return;
     // Move the photographed place setting across a stationary counter, then restore the exact still.
     const tray = document.createElement('canvas');
     tray.width = tray.height = this.canvas.width;
@@ -226,7 +230,7 @@ export class Counter {
       ctx.clearRect(0,0,side,side);
       ctx.save();
       ctx.globalAlpha = Math.min(1,(1-t)*5);
-      ctx.drawImage(stone,0,0,side,side);
+      ctx.drawImage(wood,0,0,side,side);
       ctx.translate(side*.5-105*travel, side*.5-235*travel+7*Math.sin(t*Math.PI));
       ctx.rotate(-.07*travel);
       ctx.drawImage(tray,-side/2,-side/2,side,side);
@@ -294,7 +298,8 @@ export class Counter {
   pour(x,y,rx,ry,t,effect) {
     const ctx=this.fx;
     const milk=effect==='milk';
-    const color=milk?'244,224,182':'178,106,38';
+    const syrups = { Vanília: '221,177,98', Karamell: '177,96,39', Mogyoró: '140,78,43' };
+    const color = milk ? '244,224,182' : effect === 'syrup' ? syrups[this.order.syrup] || '178,106,38' : '191,123,42';
     const opacity=Math.min(1,t*5)*Math.max(0,1-(t-.48)*3);
     if (opacity>0) {
       ctx.save();

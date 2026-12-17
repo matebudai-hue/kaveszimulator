@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#12261e">
+  <meta name="theme-color" content="#fffdf8">
   <meta name="description" content="Kávézószimulátor – kérdezéstechnikai tréninggyakorlat.">
   <link rel="icon" href="data:,">
-  <link rel="preload" as="image" href="assets/presszo.webp" fetchpriority="high">
-  <link rel="stylesheet" href="presszo.css">
+  <link rel="preload" as="image" href="assets/presszo.webp?v=tolgy1" fetchpriority="high">
+  <link rel="stylesheet" href="presszo.css?v=tolgy1">
   <title>Kávézószimulátor · Budai Máté</title>
 </head>
 <body>
@@ -15,12 +15,12 @@
     <section id="home" class="foyer" aria-labelledby="home-title">
       <div class="poster">
         <h1 id="home-title" class="visually-hidden" tabindex="-1">Kávézószimulátor. Válassz szerepet!</h1>
-        <img id="poster-art" src="assets/presszo.webp" width="1024" height="1536" alt="" fetchpriority="high">
+        <img id="poster-art" src="assets/presszo.webp?v=tolgy1" width="1024" height="1536" alt="" fetchpriority="high">
         <span class="poster-steam vapour" aria-hidden="true"><i></i><i></i><i></i></span>
         <span class="jug-glint" aria-hidden="true"></span>
-        <button class="role role-request" type="button" data-role="0"><span>Kávét kérek</span></button>
-        <button class="role role-give" type="button" data-role="1"><span>Kávét adok</span></button>
-        <button class="role role-listen" type="button" data-role="2"><span>Megfigyelek</span></button>
+        <button class="role role-request" type="button" data-role="0"><span>Vendég</span></button>
+        <button class="role role-give" type="button" data-role="1"><span>Barista</span></button>
+        <button class="role role-listen" type="button" data-role="2"><span>Megfigyelő</span></button>
       </div>
     </section>
     <section id="bar" class="bar" hidden aria-labelledby="question">
@@ -32,21 +32,27 @@
           <div id="coffee-steam" class="vapour" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
         <div id="ticket" class="ticket" hidden aria-hidden="true">
-          <b>Rendelési blokk</b><span id="ticket-drink"></span><span id="ticket-sugar"></span>
+          <b>Rendelési blokk</b><span id="ticket-drink"></span><span id="ticket-sugar"></span><span id="ticket-syrup" hidden></span>
         </div>
       </div>
       <div class="paper">
-        <div class="paper-head"><span class="brand">Kávézószimulátor</span><button id="back" class="back" type="button">Vissza</button></div>
-        <p id="context" class="context"></p>
-        <h1 id="question" tabindex="-1"></h1>
+        <div class="paper-head"><span class="brand">Kávézószimulátor</span><div class="head-links"><span id="role-label"></span><button id="back" class="back" type="button">Vissza</button></div></div>
+        <div class="mast"><div><p id="context" class="context"></p><h1 id="question" tabindex="-1"></h1><button id="quick-extras" type="button" class="text-link" hidden>Extrák az itallapon</button></div><img class="menu-photo" src="assets/kinalat-fa.webp" width="600" height="400" alt="Cortado bordázott pohárban, cappuccino kék csészében és espresso-tonik a tölgyfa pulton." loading="lazy"></div>
         <div id="choices"></div>
+        <div id="selection" class="selection" hidden><span>Választásod</span><strong id="selection-drink"></strong></div>
         <p id="save-error" class="error" role="alert" hidden></p>
         <button type="button" class="primary" id="next">Tovább</button>
       </div>
     </section>
+    <dialog id="guide" aria-labelledby="guide-title">
+      <div class="guide-head"><span class="brand">Kávézószimulátor</span><form method="dialog"><button class="back" type="submit" autofocus>Bezárás</button></form></div>
+      <h2 id="guide-title">Itallap</h2>
+      <div class="guide-jumps"><a href="#guide-drinks">Kávék</a><a href="#guide-extras">Extrák</a><a href="itallap/nyomtathato.pdf" target="_blank" rel="noopener">A4-es PDF</a><a href="itallap/mobil.pdf" target="_blank" rel="noopener">Mobilos PDF</a></div>
+      <div id="guide-body"></div>
+    </dialog>
     <p class="visually-hidden" id="announcement" role="status" aria-live="polite"></p>
-    <noscript><p class="no-script">A rendelőlaphoz engedélyezd a JavaScriptet a böngésződben.</p></noscript>
+    <noscript><p class="no-script">A rendelőlaphoz engedélyezd a JavaScriptet. <a href="itallap/mobil.pdf">Az itallap megnyitása</a></p></noscript>
   </main>
-  <script type="module" src="app.js?v=be3f3d7ef4"></script>
+  <script type="module" src="app.js?v=tolgy1"></script>
 </body>
 </html>
