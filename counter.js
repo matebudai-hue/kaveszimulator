@@ -1,16 +1,22 @@
 import { drinks, photoFor } from './catalog.js';
 
-// Center and radii of the visible liquid, measured in thousandths of each photograph.
+// Center and radii of the liquid plane, in thousandths of the corresponding photo.
 const liquid = {
-  espresso: [497, 458, 179, 184], ristretto: [501, 479, 82, 78],
-  doppio: [499, 454, 140, 136], lungo: [499, 449, 177, 166],
-  americano: [501, 412, 218, 198], 'espresso-macchiato': [503, 405, 146, 132],
-  cortado: [483, 352, 201, 140], cappuccino: [501, 373, 252, 218],
-  latte: [500, 198, 180, 95], 'latte-macchiato': [501, 195, 175, 91],
-  'flat-white': [489, 311, 233, 165], 'espresso-tonik': [505, 171, 168, 75],
-  'melange-becsi': [502, 288, 231, 161], 'ir-kave': [491, 153, 165, 75],
-  papirpohar: [497, 417, 190, 144], 'papir-teto': [493, 446, 42, 11],
-  'hideg-pohar': [499, 345, 222, 141], 'hideg-teto': [503, 304, 214, 125]
+  espresso: [493, 458, 190, 199], ristretto: [496, 484, 97, 94],
+  doppio: [498, 455, 159, 162], lungo: [501, 446, 192, 197],
+  americano: [493, 417, 231, 228], 'espresso-macchiato': [506, 409, 159, 144],
+  cortado: [487, 350, 217, 168], cappuccino: [499, 376, 283, 257],
+  latte: [501, 201, 188, 100], 'latte-macchiato': [498, 197, 194, 99],
+  'flat-white': [490, 312, 259, 203], 'espresso-tonik': [501, 168, 179, 78],
+  'melange-becsi': [500, 286, 255, 202], 'ir-kave': [491, 146, 174, 76],
+  papirpohar: [494, 416, 253, 218], 'papir-teto': [493, 446, 42, 11],
+  'hideg-pohar': [499, 359, 250, 203], 'hideg-teto': [502, 268, 170, 114]
+};
+
+// In oblique photographs the near lip hides part of the liquid plane.
+const innerLip = {
+  papirpohar: [494, 376, 255, 228],
+  'hideg-pohar': [499, 296, 271, 208]
 };
 const side = 1000;
 const asset = key => 'assets/' + key + '.webp';
@@ -19,6 +25,15 @@ const surfacePath = (ctx, x, y, rx, ry) => {
   ctx.beginPath();
   ctx.ellipse(x, y, Math.max(.1, rx), Math.max(.1, ry), 0, 0, Math.PI * 2);
 };
+
+function clipLiquid(ctx, key) {
+  surfacePath(ctx, ...liquid[key]);
+  ctx.clip();
+  if (innerLip[key]) {
+    surfacePath(ctx, ...innerLip[key]);
+    ctx.clip();
+  }
+}
 
 export class Counter {
   constructor() {
@@ -87,18 +102,20 @@ export class Counter {
     const mixed = order.milk && order.milk !== 'Tej nélkül' && drinks[order.drink]?.milk === 'optional';
     const decorated = order.ice === 'Jéggel' || order.scoop === 'Egy gombóc vanília'
       || order.cream === 'Tejszínhabbal' || ['Fahéj','Kakaó'].includes(order.dust);
-    this.surface.hidden = !order.drink || order.lid === 'Tetővel' || !(mixed || decorated || order.where === 'Elvitelre');
+    // The stock photos already contain espresso in the paper cup and tonic in the clear cup.
+    const transferDrink = this.key === 'papirpohar' && order.drink !== 'espresso' && !mixed;
+    this.surface.hidden = !order.drink || this.key === 'papir-teto' || !(mixed || decorated || transferDrink);
     if (this.surface.hidden) return;
     const [x, y, rx, ry] = liquid[this.key];
     ctx.save();
-    surfacePath(ctx, x, y, rx, ry);
-    ctx.clip();
-    // In an open takeaway cup the ordered drink keeps its own surface.
-    if (order.where === 'Elvitelre') {
+    clipLiquid(ctx, this.key);
+    if (transferDrink) {
       const beverage = this.texture(order.drink);
       if (beverage) {
-        const [sx, sy, sw, sh] = liquid[order.drink];
+        const [sx, sy, sourceRx, sourceRy] = liquid[order.drink];
+        // Sample inside the source rim and extend that texture to the target wall.
         const unit = beverage.naturalWidth / side;
+        const sw = sourceRx * .92, sh = sourceRy * .92;
         ctx.drawImage(beverage, (sx-sw)*unit, (sy-sh)*unit, 2*sw*unit, 2*sh*unit, x-rx, y-ry, 2*rx, 2*ry);
       }
     }
@@ -107,6 +124,7 @@ export class Counter {
       if (eddies) ctx.drawImage(eddies,x-rx,y-ry,2*rx,2*ry);
     }
     if (order.ice === 'Jéggel') {
+      ctx.globalAlpha = this.key === 'hideg-teto' ? .48 : 1;
       this.garnish('jeg', x-rx*.32, y-ry*.19, rx*.78, -.33);
       this.garnish('jeg', x+rx*.31, y+ry*.19, rx*.85, .51);
     }
@@ -239,8 +257,7 @@ export class Counter {
     if (age<0 || age>1.42) return;
     const ctx = this.fx;
     ctx.save();
-    surfacePath(ctx, ...liquid[this.key]);
-    ctx.clip();
+    clipLiquid(ctx, this.key);
     for (let i=0; i<3; i++) {
       const t=age-i*.12;
       if (t<=0 || t>=1.2) continue;
@@ -293,7 +310,7 @@ export class Counter {
     }
     if (t<1.6) {
       ctx.save();
-      surfacePath(ctx,x,y,rx,ry); ctx.clip();
+      clipLiquid(ctx, this.key);
       ctx.lineCap='round';
       for (let strand=0;strand<3;strand++) {
         ctx.beginPath();

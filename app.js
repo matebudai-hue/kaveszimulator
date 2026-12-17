@@ -1,5 +1,5 @@
 import { roles, categoryNames, drinks, fieldNames, sugarTypes, fields, cleanOrder, stepFields, stepsFor, readyFor, sweetLine } from './catalog.js';
-import { Counter } from './counter.js';
+import { Counter } from './counter.js?v=bc051e6e1a';
 
 const byId = id => document.getElementById(id);
 const home = byId('home');
