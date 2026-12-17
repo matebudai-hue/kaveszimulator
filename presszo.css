@@ -224,3 +224,7 @@ dialog::backdrop { background: #221c167c }
   .menu-foot { padding-top: 6px }
   .menu-foot p { margin: 2px 0 }
 }
+.guest-options { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 16px; margin:9px 0 2px }
+.guest-options label { min-width:0; color:var(--sub); font-size:.78rem; font-weight:700 }
+.guest-options select { display:block; width:100%; min-height:36px; margin-top:2px; padding:3px 4px; border:0; border-bottom:1px solid var(--line); border-radius:0; background:var(--paper); color:var(--ink); font:normal 1rem DM,system-ui,sans-serif }
+.guest-options select:focus-visible { outline:2px solid var(--blue); outline-offset:1px }

@@ -48,6 +48,26 @@ function drinkMenu() {
     +'<div class="drinks" role="group" aria-label="Italok">'+items.join('')+'</div>';
 }
 
+// Resolve dependent defaults in catalog order (milk before temperature, serving before lid).
+function guestOrder(selection) {
+  const order = {drink:selection.drink};
+  for (const key of Object.keys(fieldNames)) {
+    if (key === 'drink') continue;
+    const options = fields(order)[key];
+    if (options) order[key] = options.includes(selection[key]) ? selection[key] : options[0];
+  }
+  return order;
+}
+
+function guestOptions(order) {
+  const controls = Object.entries(fields(order)).filter(([key]) => key !== 'drink').map(([key, values]) => {
+    const options = values.map(value => '<option value="'+escapeHtml(value)+'"'+
+      (value === order[key] ? ' selected' : '')+'>'+escapeHtml(value)+'</option>');
+    return '<label>'+escapeHtml(fieldNames[key])+'<select data-field="'+key+'">'+options.join('')+'</select></label>';
+  });
+  return '<section class="menu-foot"><h2>Így kérem a kávém</h2><div class="guest-options">'+controls.join('')+'</div></section>';
+}
+
 function guestMenu() {
   const groups = categoryNames.map((name, categoryIndex) => {
     const coffees = Object.entries(drinks)
@@ -55,7 +75,9 @@ function guestMenu() {
       .map(([id, drink]) => button(drink.name, 'value', id, session.order.drink === id, 'menu-name', 'drink'));
     return '<section><h2>'+escapeHtml(name)+'</h2><div class="menu-names">'+coffees.join('')+'</div></section>';
   });
-  return '<div class="menu-columns">'+groups.join('')+'</div>'+
+  const list = '<div class="menu-columns">'+groups.join('')+'</div>';
+  if (session.order.drink) return list + guestOptions(session.order);
+  return list +
     '<section class="menu-foot"><h2>Extrák</h2><p><b>Szirup</b> Karamell · vanília · mogyoró</p>'+
     '<p><b>Tej</b> Tehéntej, laktózmentes tej, szója-, mandula-, rizs-, zab- vagy kókuszital</p>'+
     '<p><b>Édesítés</b> Fehér vagy barna cukor, méz, pötyi</p>'+
@@ -186,6 +208,7 @@ function showStep(focus = false, effect = '') {
     if (step==='extras' && keys.length>1) choices.insertAdjacentHTML('beforeend','<button class="without" type="button" data-plain>Mindegyik nélkül</button>');
   }
   next.textContent = briefing ? 'Kávé összeállítása' : choosing ? 'Tovább az extrákhoz' : step==='serve' ? ['Így kérem','Ezt adom','Ezt adnám'][session.role] : 'Tovább';
+  if (session.role === 0) next.textContent = 'Rendelés rögzítése';
   next.disabled = !briefing && !readyFor(step,order);
   // A sip lid belongs on the serving screen; ingredients are added to an open cup.
   if (session.role === 0 || choosing || briefing) counter.stop();
@@ -281,7 +304,7 @@ choices.addEventListener('click', event => {
     else if ((key==='ice' && value==='Jéggel') || (key==='sweet' && value==='Pötyi')) effect='ripple';
     else effect='reset';
   } else return;
-  session.order = cleanOrder(order);
+  session.order = session.role === 0 ? guestOrder(order) : cleanOrder(order);
   if (effect==='reset') { counter.stop(); effect=''; }
   showStep(false, effect);
   // Keep keyboard and screen-reader focus on the same option after dependent controls change.
@@ -289,6 +312,16 @@ choices.addEventListener('click', event => {
     Object.keys(data).every(name=>other.dataset[name]===data[name]));
   key?.focus({preventScroll:true});
   if (effect==='sugar') byId('announcement').textContent = sweetLine(session.order);
+});
+
+choices.addEventListener('change', event => {
+  const select = event.target.closest('select[data-field]');
+  if (!select || session?.role !== 0 || finished) return;
+  const key = select.dataset.field;
+  if (!fields(session.order)[key]?.includes(select.value)) return;
+  session.order = guestOrder({...session.order, [key]:select.value});
+  showStep();
+  choices.querySelector('select[data-field="'+key+'"]')?.focus({preventScroll:true});
 });
 
 byId('back').addEventListener('click', () => history.back());
@@ -299,6 +332,7 @@ next.addEventListener('click', () => {
     history.go(-depth);
     return;
   }
+  if (session.role === 0) { saveOrder(); return; }
   if (step === 'brief') { pushStep('drink'); showStep(true); return; }
   if (!readyFor(step,session.order)) return;
   const steps = stepsFor(session.order);
